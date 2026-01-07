@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TODO アプリ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <h1>TODO アプリ</h1>
+
+            <!-- 入力フォーム -->
+            <div class="input-section">
+                <input
+                    type="text"
+                    v-model="newTodo.text"
+                    @keyup.enter="addTodo"
+                    placeholder="新しいTODOを入力..."
+                    class="todo-input"
+                >
+                <select v-model="newTodo.priority" class="priority-select">
+                    <option value="低">低</option>
+                    <option value="中" selected>中</option>
+                    <option value="高">高</option>
+                </select>
+                <input
+                    type="date"
+                    v-model="newTodo.dueDate"
+                    class="date-input"
+                >
+                <button @click="addTodo" class="add-btn">追加</button>
+            </div>
+
+            <!-- フィルターボタン -->
+            <div class="filter-section">
+                <button
+                    @click="filter = 'all'"
+                    :class="['filter-btn', { active: filter === 'all' }]"
+                >
+                    すべて ({{ todos.length }})
+                </button>
+                <button
+                    @click="filter = 'active'"
+                    :class="['filter-btn', { active: filter === 'active' }]"
+                >
+                    未完了 ({{ activeTodoCount }})
+                </button>
+                <button
+                    @click="filter = 'completed'"
+                    :class="['filter-btn', { active: filter === 'completed' }]"
+                >
+                    完了 ({{ completedTodoCount }})
+                </button>
+            </div>
+
+            <!-- TODOリスト -->
+            <div class="todo-list">
+                <div
+                    v-for="todo in filteredTodos"
+                    :key="todo.id"
+                    :class="['todo-item', `priority-${todo.priority}`, { completed: todo.completed, overdue: isOverdue(todo) }]"
+                >
+                    <div class="todo-content">
+                        <input
+                            type="checkbox"
+                            v-model="todo.completed"
+                            class="todo-checkbox"
+                        >
+
+                        <div v-if="!todo.editing" class="todo-text" @dblclick="startEdit(todo)">
+                            <span :class="{ completed: todo.completed }">{{ todo.text }}</span>
+                            <div class="todo-meta">
+                                <span class="priority-badge">{{ todo.priority }}</span>
+                                <span v-if="todo.dueDate" class="due-date">
+                                    期限: {{ formatDate(todo.dueDate) }}
+                                    <span v-if="isOverdue(todo)" class="overdue-badge">期限切れ</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <input
+                            v-else
+                            v-model="todo.text"
+                            @keyup.enter="finishEdit(todo)"
+                            @keyup.esc="cancelEdit(todo)"
+                            @blur="finishEdit(todo)"
+                            class="edit-input"
+                            ref="editInput"
+                        >
+                    </div>
+
+                    <div class="todo-actions">
+                        <button @click="startEdit(todo)" class="edit-btn" v-if="!todo.editing">編集</button>
+                        <button @click="removeTodo(todo.id)" class="delete-btn">削除</button>
+                    </div>
+                </div>
+
+                <div v-if="filteredTodos.length === 0" class="empty-state">
+                    <p v-if="filter === 'all'">TODOがありません。新しいTODOを追加しましょう！</p>
+                    <p v-else-if="filter === 'active'">未完了のTODOはありません</p>
+                    <p v-else>完了したTODOはありません</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
